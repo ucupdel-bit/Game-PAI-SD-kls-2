@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 25.2.5.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="00:00:00"/>
+	<style type="text/css">
+		@page { size: 8.5in 11in; margin: 0.79in }
+		p { margin-bottom: 0.1in; line-height: 115%; background: transparent }
+		pre { background: transparent }
+		pre.western { font-family: "Liberation Mono", monospace; font-size: 10pt }
+		pre.cjk { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 10pt }
+		pre.ctl { font-family: "Liberation Mono", monospace; font-size: 10pt }
+	</style>
+</head>
+<body lang="en-US" link="#000080" vlink="#800000" dir="ltr"><pre class="western">import pygame, sys
+
+pygame.init()
+WIDTH, HEIGHT = 900, 600
+FPS = 60
+SCREEN = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption(&quot;Game PAI - Pilihan Ganda&quot;)
+
+# Warna
+WHITE=(255,255,255); BLACK=(0,0,0); SKY=(135,206,235)
+GROUND=(80,50,20); BLOCK=(200,170,50); BLOCK_DONE=(100,200,100); PLAYER=(220,50,50)
+
+FONT=pygame.font.SysFont(&quot;arial&quot;,20)
+BIG=pygame.font.SysFont(&quot;arial&quot;,28,bold=True)
+clock=pygame.time.Clock()
+
+# Soal Pilihan Ganda
+QUESTIONS=[
+ {&quot;q&quot;:&quot;Kitab suci umat Islam adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Injil&quot;,&quot;B. Taurat&quot;,&quot;C. Al-Qur'an&quot;,&quot;D. Zabur&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Nabi terakhir yang diutus Allah adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Musa&quot;,&quot;B. Isa&quot;,&quot;C. Ibrahim&quot;,&quot;D. Muhammad&quot;],&quot;ans&quot;:&quot;D&quot;},
+ {&quot;q&quot;:&quot;Rukun Islam pertama adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Shalat&quot;,&quot;B. Syahadat&quot;,&quot;C. Zakat&quot;,&quot;D. Haji&quot;],&quot;ans&quot;:&quot;B&quot;},
+ {&quot;q&quot;:&quot;Shalat Subuh jumlah rakaat ...&quot;,
+  &quot;opts&quot;:[&quot;A. 2&quot;,&quot;B. 3&quot;,&quot;C. 4&quot;,&quot;D. 5&quot;],&quot;ans&quot;:&quot;A&quot;},
+ {&quot;q&quot;:&quot;Asmaul Husna 'Ar-Rahman' artinya ...&quot;,
+  &quot;opts&quot;:[&quot;A. Maha Adil&quot;,&quot;B. Maha Penyayang&quot;,&quot;C. Maha Pengasih&quot;,&quot;D. Maha Bijaksana&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Hari raya umat Islam ada ...&quot;,
+  &quot;opts&quot;:[&quot;A. 1&quot;,&quot;B. 2&quot;,&quot;C. 3&quot;,&quot;D. 4&quot;],&quot;ans&quot;:&quot;B&quot;},
+ {&quot;q&quot;:&quot;Shalat wajib sehari semalam ada ...&quot;,
+  &quot;opts&quot;:[&quot;A. 3&quot;,&quot;B. 4&quot;,&quot;C. 5&quot;,&quot;D. 6&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Nama ayah Nabi Muhammad adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Abu Bakar&quot;,&quot;B. Abdullah&quot;,&quot;C. Abdul Muthalib&quot;,&quot;D. Umar&quot;],&quot;ans&quot;:&quot;B&quot;},
+ {&quot;q&quot;:&quot;Surat pertama dalam Al-Qur’an adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Al-Baqarah&quot;,&quot;B. Al-Ikhlas&quot;,&quot;C. Al-Fatihah&quot;,&quot;D. An-Nas&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Malaikat penyampai wahyu adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Mikail&quot;,&quot;B. Israfil&quot;,&quot;C. Jibril&quot;,&quot;D. Izrail&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Nabi yang ditelan ikan paus adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Nuh&quot;,&quot;B. Yunus&quot;,&quot;C. Yusuf&quot;,&quot;D. Daud&quot;],&quot;ans&quot;:&quot;B&quot;},
+ {&quot;q&quot;:&quot;Jumlah Asmaul Husna ada ...&quot;,
+  &quot;opts&quot;:[&quot;A. 66&quot;,&quot;B. 77&quot;,&quot;C. 88&quot;,&quot;D. 99&quot;],&quot;ans&quot;:&quot;D&quot;},
+ {&quot;q&quot;:&quot;Rukun Islam kelima adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Puasa&quot;,&quot;B. Zakat&quot;,&quot;C. Haji&quot;,&quot;D. Syahadat&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Rukun iman ada ...&quot;,
+  &quot;opts&quot;:[&quot;A. 4&quot;,&quot;B. 5&quot;,&quot;C. 6&quot;,&quot;D. 7&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Ucapan 'Assalamu’alaikum' artinya ...&quot;,
+  &quot;opts&quot;:[&quot;A. Semoga sehat&quot;,&quot;B. Selamat pagi&quot;,&quot;C. Semoga keselamatan atasmu&quot;,&quot;D. Semoga panjang umur&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Orang yang berpuasa tidak boleh ...&quot;,
+  &quot;opts&quot;:[&quot;A. Bekerja&quot;,&quot;B. Tidur&quot;,&quot;C. Makan &amp; Minum&quot;,&quot;D. Belajar&quot;],&quot;ans&quot;:&quot;C&quot;},
+ {&quot;q&quot;:&quot;Tempat suci umat Islam untuk haji adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Madinah&quot;,&quot;B. Makkah&quot;,&quot;C. Palestina&quot;,&quot;D. Syam&quot;],&quot;ans&quot;:&quot;B&quot;},
+ {&quot;q&quot;:&quot;Nabi yang mendapat julukan Khalilullah adalah ...&quot;,
+  &quot;opts&quot;:[&quot;A. Nuh&quot;,&quot;B. Ibrahim&quot;,&quot;C. Musa&quot;,&quot;D. Isa&quot;],&quot;ans&quot;:&quot;B&quot;},
+ {&quot;q&quot;:&quot;Shalat tarawih dilaksanakan pada bulan ...&quot;,
+  &quot;opts&quot;:[&quot;A. Muharram&quot;,&quot;B. Ramadhan&quot;,&quot;C. Dzulhijjah&quot;,&quot;D. Syawal&quot;],&quot;ans&quot;:&quot;B&quot;},
+ {&quot;q&quot;:&quot;Lafaz syahadat ada ...&quot;,
+  &quot;opts&quot;:[&quot;A. 1&quot;,&quot;B. 2&quot;,&quot;C. 3&quot;,&quot;D. 4&quot;],&quot;ans&quot;:&quot;B&quot;}
+]
+TOTAL=len(QUESTIONS)
+
+# Ground
+ground_rect=pygame.Rect(0,HEIGHT-80,WIDTH,80)
+
+class Player:
+    def __init__(self):
+        self.w,self.h=40,50
+        self.x,self.y=50,HEIGHT-80-50
+        self.vx,self.vy=0,0
+        self.speed=5; self.jump=-13
+        self.on_ground=False
+        self.rect=pygame.Rect(self.x,self.y,self.w,self.h)
+    def handle(self,keys):
+        self.vx=0
+        if keys[pygame.K_a] or keys[pygame.K_LEFT]: self.vx=-self.speed
+        if keys[pygame.K_d] or keys[pygame.K_RIGHT]: self.vx=self.speed
+        if (keys[pygame.K_SPACE] or keys[pygame.K_w] or keys[pygame.K_UP]) and self.on_ground:
+            self.vy=self.jump; self.on_ground=False
+    def update(self):
+        self.vy+=0.8
+        self.x+=self.vx; self.rect.x=int(self.x)
+        if self.rect.left&lt;0: self.rect.left=0; self.x=self.rect.x
+        if self.rect.right&gt;WIDTH: self.rect.right=WIDTH; self.x=self.rect.x
+        self.y+=self.vy; self.rect.y=int(self.y)
+        self.on_ground=False
+        if self.rect.colliderect(ground_rect):
+            self.rect.bottom=ground_rect.top; self.y=self.rect.y; self.vy=0; self.on_ground=True
+    def draw(self,s): pygame.draw.rect(s,PLAYER,self.rect)
+
+class Block:
+    def __init__(self,x,y,i):
+        self.rect=pygame.Rect(x,y,48,48); self.index=i; self.done=False
+    def draw(self,s):
+        col=BLOCK_DONE if self.done else BLOCK
+        pygame.draw.rect(s,col,self.rect)
+        mark=BIG.render(&quot;?&quot;,True,BLACK)
+        s.blit(mark,(self.rect.centerx-mark.get_width()/2,self.rect.centery-mark.get_height()/2))
+
+player=Player()
+blocks=[Block(100+i*80,350-(i//10)*120,i) for i in range(TOTAL)]
+score=0; lives=3
+show=False; active=None; feedback=&quot;&quot;; game_over=False
+show_menu=True  # Start screen
+restart_btn=None; quit_btn=None
+
+def ask(block):
+    global show,active,feedback
+    show=True; active=block; feedback=&quot;&quot;
+
+def draw_modal(q,fb):
+    overlay=pygame.Surface((WIDTH,HEIGHT),pygame.SRCALPHA); overlay.fill((0,0,0,160))
+    SCREEN.blit(overlay,(0,0))
+    box=pygame.Rect(80,80,WIDTH-160,400)
+    pygame.draw.rect(SCREEN,WHITE,box); pygame.draw.rect(SCREEN,BLACK,box,3)
+
+    # Soal
+    wrap=wrap_text(q[&quot;q&quot;],BIG,box.w-40)
+    for i,line in enumerate(wrap):
+        SCREEN.blit(BIG.render(line,True,BLACK),(box.x+20,box.y+20+i*30))
+
+    # Opsi
+    for i,opt in enumerate(q[&quot;opts&quot;]):
+        SCREEN.blit(FONT.render(opt,True,BLACK),(box.x+20,box.y+120+i*30))
+
+    if fb:
+        SCREEN.blit(FONT.render(fb,True,(200,0,0)),(box.x+20,box.y+280))
+
+    tip=FONT.render(&quot;Jawab dengan tekan A, B, C, atau D&quot;,True,BLACK)
+    SCREEN.blit(tip,(box.x+20,box.y+box.h-40))
+
+def wrap_text(text,font,maxw):
+    words=text.split(&quot; &quot;); lines=[]; cur=&quot;&quot;
+    for w in words:
+        test=cur+(&quot; &quot; if cur else &quot;&quot;)+w
+        if font.size(test)[0]&lt;=maxw: cur=test
+        else: lines.append(cur); cur=w
+    if cur: lines.append(cur)
+    return lines
+
+def draw_button(text, x, y, w, h, color, text_color=BLACK):
+    rect = pygame.Rect(x, y, w, h)
+    pygame.draw.rect(SCREEN, color, rect, border_radius=10)
+    pygame.draw.rect(SCREEN, BLACK, rect, 2, border_radius=10)
+    label = BIG.render(text, True, text_color)
+    SCREEN.blit(label, (rect.centerx - label.get_width()//2, rect.centery - label.get_height()//2))
+    return rect
+
+running=True
+while running:
+    dt=clock.tick(FPS)
+    keys=pygame.key.get_pressed()
+    for e in pygame.event.get():
+        if e.type==pygame.QUIT: running=False
+        if show_menu and e.type==pygame.KEYDOWN and e.key==pygame.K_RETURN:
+            show_menu=False
+        if show and e.type==pygame.KEYDOWN and active:
+            key=pygame.key.name(e.key).upper()
+            if key in [&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;]:
+                if key==QUESTIONS[active.index][&quot;ans&quot;]:
+                    active.done=True; score+=1; show=False; active=None
+                else:
+                    lives-=1; feedback=&quot;Salah!&quot;
+                    if lives&lt;=0: game_over=True; show=False
+        if game_over and e.type==pygame.MOUSEBUTTONDOWN:
+            mx,my=e.pos
+            if restart_btn and restart_btn.collidepoint(mx,my):
+                # reset semua variabel
+                player=Player()
+                blocks=[Block(100+i*80,350-(i//10)*120,i) for i in range(TOTAL)]
+                score=0; lives=3
+                game_over=False; show=False; active=None; feedback=&quot;&quot;
+            if quit_btn and quit_btn.collidepoint(mx,my):
+                running=False
+
+    if show_menu:
+        SCREEN.fill(SKY)
+        title=BIG.render(&quot;Game PAI - Pilihan Ganda&quot;,True,BLACK)
+        SCREEN.blit(title,(WIDTH//2-title.get_width()//2,100))
+
+        guide1=FONT.render(&quot;Panduan Bermain:&quot;,True,BLACK)
+        guide2=FONT.render(&quot;- Gerak: A/D atau Panah Kiri/Kanan&quot;,True,BLACK)
+        guide3=FONT.render(&quot;- Lompat: SPASI atau Panah Atas&quot;,True,BLACK)
+        guide4=FONT.render(&quot;- Hantam blok untuk buka soal&quot;,True,BLACK)
+        guide5=FONT.render(&quot;- Jawab soal dengan tekan A, B, C, atau D&quot;,True,BLACK)
+        guide6=FONT.render(&quot;Tekan ENTER untuk mulai&quot;,True,(200,0,0))
+
+        SCREEN.blit(guide1,(300,200))
+        SCREEN.blit(guide2,(300,230))
+        SCREEN.blit(guide3,(300,260))
+        SCREEN.blit(guide4,(300,290))
+        SCREEN.blit(guide5,(300,320))
+        SCREEN.blit(guide6,(300,370))
+
+        pygame.display.flip()
+        continue
+
+    if not show and not game_over:
+        player.handle(keys); player.update()
+        for b in blocks:
+            if player.rect.colliderect(b.rect):
+                if player.vy&lt;0 and player.rect.top&lt;=b.rect.bottom and not b.done:
+                    ask(b)
+
+    SCREEN.fill(SKY)
+    pygame.draw.rect(SCREEN,GROUND,ground_rect)
+    for b in blocks: b.draw(SCREEN)
+    player.draw(SCREEN)
+    hud=FONT.render(f&quot;Score: {score}/{TOTAL}   Nyawa: {lives}&quot;,True,BLACK)
+    SCREEN.blit(hud,(10,10))
+
+    restart_btn=quit_btn=None
+    if game_over:
+        txt=BIG.render(&quot;GAME OVER&quot;,True,(200,0,0))
+        SCREEN.blit(txt,(WIDTH//2-txt.get_width()//2,180))
+        restart_btn=draw_button(&quot;Restart&quot;, WIDTH//2-100, 280, 200, 50, (100,200,100))
+        quit_btn=draw_button(&quot;Keluar&quot;, WIDTH//2-100, 360, 200, 50, (200,100,100))
+
+    if show and active: draw_modal(QUESTIONS[active.index],feedback)
+    pygame.display.flip()
+
+pygame.quit(); sys.exit()</pre>
+</body>
+</html>
